@@ -1,0 +1,49 @@
+{
+  "durationMinutes": 1,
+  "stops": [
+    {
+      "sceneId": "ext1",
+      "description": "Your tour begins at the grand entrance — the striking facade that announces The Collection's premium retail identity."
+    },
+    {
+      "sceneId": "ext2",
+      "description": "The arrival court offers a sweeping view of the development's full frontage, with landscaped approach zones designed for an impressive first impression."
+    },
+    {
+      "sceneId": "ext3",
+      "description": "From the side elevation you can appreciate the full scale of the complex, where outdoor retail terraces flow seamlessly into the interior galleries."
+    },
+    {
+      "sceneId": "int2",
+      "description": "Step inside to the central gallery — a luminous connector linking the main retail wings, with premium display windows lining both sides."
+    },
+    {
+      "sceneId": "int1",
+      "description": "The ground-floor atrium anchors the first cluster of flagship boutiques in a double-height space filled with natural light."
+    },
+    {
+      "sceneId": "int4",
+      "description": "The fashion corridor hosts international labels and Indian designer studios, with generous walkways for a relaxed browsing experience."
+    },
+    {
+      "sceneId": "int7",
+      "description": "The main circulation hub — striking architectural sightlines converge here, connecting every wing across all levels."
+    },
+    {
+      "sceneId": "int5",
+      "description": "An expansive floor plate designed for anchor tenants and large-format experiential retail concepts."
+    },
+    {
+      "sceneId": "int6",
+      "description": "The upper-level lounge and café zone offers a refined pause point with views across the entire development."
+    },
+    {
+      "sceneId": "int3",
+      "description": "A curated lifestyle destination for home décor, artisan goods, and concept stores in an intimate, gallery-like setting."
+    },
+    {
+      "sceneId": "int8",
+      "description": "The tour concludes at the premium end of the circuit — where flagship anchors and high-footfall destinations complete The Collection experience."
+    }
+  ]
+}

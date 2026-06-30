@@ -267,21 +267,39 @@
 
   /* ── CHAT PANEL ── */
   #chat-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 140;
-    opacity: 0; pointer-events: none; transition: opacity 0.3s;
-    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+    display: none; /* backdrop removed — chat coexists with panorama */
   }
-  #chat-backdrop.visible { opacity: 1; pointer-events: all; }
 
   #chat-drawer {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
-    display: flex; flex-direction: column; max-height: 78vh;
-    background: rgba(14,13,12,0.96); border: 1px solid rgba(200,169,110,0.15);
+    display: flex; flex-direction: column; max-height: 44vh;
+    background: rgba(10,9,9,0.97); border: 1px solid rgba(200,169,110,0.18);
     border-bottom: none; border-radius: 22px 22px 0 0;
+    box-shadow: 0 -12px 48px rgba(0,0,0,0.7);
     transform: translateY(100%); transition: transform 0.38s cubic-bezier(0.32,0,0.15,1);
     overflow: hidden; backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
   }
   #chat-drawer.open { transform: translateY(0); }
+
+  /* When chat is open: hide bottom-UI so it doesn't peek under the panel,
+     and push the arrow layer up into the visible panorama zone */
+  #bottom-ui { transition: opacity 0.25s ease, transform 0.25s ease; }
+  body.chat-is-open #bottom-ui {
+    opacity: 0; pointer-events: none; transform: translateY(8px);
+  }
+  #arrow-layer { transition: bottom 0.38s cubic-bezier(0.32,0,0.15,1), opacity 0.3s ease; }
+  body.chat-is-open #arrow-layer { bottom: 52%; }
+
+  /* Compact scene nav strip shown inside chat drawer when open */
+  #chat-scene-nav {
+    display: flex; overflow-x: auto; gap: 6px;
+    padding: 0 14px 10px; scrollbar-width: none; flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  #chat-scene-nav::-webkit-scrollbar { display: none; }
+  #chat-scene-nav .scene-pill-btn {
+    font-size: 10.5px; padding: 6px 13px;
+  }
 
   .chat-drag {
     width: 32px; height: 3px; background: rgba(200,169,110,0.25);
@@ -347,6 +365,96 @@
     cursor: pointer; text-align: left; transition: background 0.15s; font-weight: 300;
   }
   .quick-q:active { background: rgba(200,169,110,0.12); }
+
+  /* ── TOUR CARD ── */
+  .tour-card {
+    background: linear-gradient(135deg, rgba(200,169,110,0.1), rgba(200,169,110,0.04));
+    border: 1px solid rgba(200,169,110,0.3);
+    border-radius: 16px;
+    padding: 14px 16px;
+    align-self: flex-start;
+    width: min(300px, 100%);
+  }
+  .tour-card.done {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .tour-card-header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .tour-step {
+    font-family: 'Outfit', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+  .tour-room-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .tour-desc {
+    font-family: 'Outfit', sans-serif;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: rgba(245,240,232,0.65);
+    margin: 0 0 12px 0;
+  }
+  .tour-countdown {
+    font-family: 'Outfit', sans-serif;
+    font-size: 11px;
+    color: rgba(245,240,232,0.4);
+    margin-bottom: 12px;
+    letter-spacing: 0.2px;
+  }
+  .tour-countdown strong { color: rgba(245,240,232,0.65); font-weight: 400; }
+  .tour-timer {
+    font-variant-numeric: tabular-nums;
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .tour-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .tour-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.2s, background 0.15s;
+    line-height: 1.3;
+  }
+  .tour-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+    pointer-events: none;
+  }
+  .tour-next {
+    background: rgba(200,169,110,0.85);
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+  .tour-next:active { background: var(--gold); }
+  .tour-stop {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(245,240,232,0.55);
+  }
+  .tour-stop:active { background: rgba(255,255,255,0.1); }
 
   .chat-input-row {
     display: flex; gap: 8px; padding: 10px 12px;
@@ -536,6 +644,7 @@
   <!-- ── BOTTOM UI ── -->
   <div id="bottom-ui">
     <div id="quick-actions">
+      <div class="action-chip" onclick="openChat();setTimeout(()=>{startTour();},350);" style="border-color:rgba(200,169,110,0.35);color:rgba(200,169,110,0.8);"><span class="chip-icon">✦</span> Guided Tour</div>
       <div class="action-chip" onclick="openChatWithQ('Send an inquiry')"><span class="chip-icon">✦</span> Send inquiry</div>
       <div class="action-chip" onclick="openChatWithQ('Tell me about the location and amenities')"><span class="chip-icon">◎</span> Location & amenities</div>
       <div class="action-chip" onclick="openChatWithQ('What brands are here?')"><span class="chip-icon">◈</span> About brands</div>
@@ -564,6 +673,7 @@
     </div>
     <div class="chat-close-btn" onclick="closeChat()">×</div>
   </div>
+  <div id="chat-scene-nav" role="list" aria-label="Scenes"></div>
   <div class="chat-body" id="chat-body"></div>
   <div class="chat-input-row">
     <input id="chat-input" type="text" inputmode="text" placeholder="Ask about this property…" autocomplete="off" autocorrect="off">
@@ -706,6 +816,146 @@ const QA = [
 const FALLBACK = "I can only answer questions about The Collection — its location, brands, amenities, pricing, and leasing. Try rephrasing around one of those topics.";
 
 // ═══════════════════════════════════════════
+// GUIDED TOUR
+// Customise the tour by editing tour.json —
+// change stop order, descriptions, or durationMinutes.
+// ═══════════════════════════════════════════
+
+// Fallback used when tour.json cannot be fetched (e.g. file:// protocol)
+const TOUR_CONFIG_DEFAULT = {
+  durationMinutes: 2,
+  stops: [
+    { sceneId: 'ext1', description: "Your tour begins at the grand entrance — the striking facade that announces The Collection's premium retail identity." },
+    { sceneId: 'ext2', description: "The arrival court offers a sweeping view of the development's full frontage, with landscaped approach zones designed for an impressive first impression." },
+    { sceneId: 'ext3', description: "From the side elevation you can appreciate the full scale of the complex, where outdoor retail terraces flow seamlessly into the interior galleries." },
+    { sceneId: 'int2', description: "Step inside to the central gallery — a luminous connector linking the main retail wings, with premium display windows lining both sides." },
+    { sceneId: 'int1', description: "The ground-floor atrium anchors the first cluster of flagship boutiques in a double-height space filled with natural light." },
+    { sceneId: 'int4', description: "The fashion corridor hosts international labels and Indian designer studios, with generous walkways for a relaxed browsing experience." },
+    { sceneId: 'int7', description: "The main circulation hub — striking architectural sightlines converge here, connecting every wing across all levels." },
+    { sceneId: 'int5', description: "An expansive floor plate designed for anchor tenants and large-format experiential retail concepts." },
+    { sceneId: 'int6', description: "The upper-level lounge and café zone offers a refined pause point with views across the entire development." },
+    { sceneId: 'int3', description: "A curated lifestyle destination for home décor, artisan goods, and concept stores in an intimate, gallery-like setting." },
+    { sceneId: 'int8', description: "The tour concludes at the premium end of the circuit — where flagship anchors and high-footfall destinations complete The Collection experience." },
+  ]
+};
+
+let tourConfig = null; // populated by loadTourConfig() before init
+
+let tourActive = false;
+let tourIndex = 0;
+let tourTimer = null;
+let tourCountdownInterval = null;
+let tourNavigating = false;
+let activeTourCard = null;
+
+function startTour() {
+  const { stops, durationMinutes } = tourConfig;
+  tourActive = true;
+  tourIndex = 0;
+  openChat();
+  setTimeout(() => {
+    appendMsg(`Let's begin your guided tour of The Collection — ${stops.length} spaces, starting outside and working inward. I'll give you ${durationMinutes} minute${durationMinutes === 1 ? '' : 's'} in each room. You can skip ahead or stop any time.`, 'bot');
+    setTimeout(() => advanceTourTo(0), 700);
+  }, 350);
+}
+
+function stopTour(reason) {
+  if (!tourActive) return;
+  tourActive = false;
+  clearTimeout(tourTimer);
+  clearInterval(tourCountdownInterval);
+  if (activeTourCard) { _disableTourCard(activeTourCard); activeTourCard = null; }
+  if (reason !== 'complete') {
+    appendMsg("Tour paused. Feel free to explore on your own — tap any room in the nav bar or use the arrows. Ask me anything if you need help.", 'bot');
+  }
+}
+
+function advanceTourTo(index) {
+  if (!tourActive) return;
+  clearTimeout(tourTimer);
+  clearInterval(tourCountdownInterval);
+
+  if (activeTourCard) { _disableTourCard(activeTourCard); activeTourCard = null; }
+
+  tourIndex = index;
+  const stop = tourConfig.stops[index];
+  const scene = SCENES.find(s => s.id === stop.sceneId);
+  if (!scene) { console.warn(`[Tour] Unknown sceneId "${stop.sceneId}" at stop ${index}`); return; }
+
+  tourNavigating = true;
+  goToScene(scene.id);
+  tourNavigating = false;
+
+  const isLast = index === tourConfig.stops.length - 1;
+  const nextStop = !isLast ? tourConfig.stops[index + 1] : null;
+  const nextScene = nextStop ? SCENES.find(s => s.id === nextStop.sceneId) : null;
+
+  activeTourCard = _appendTourCard(scene, stop, index, nextScene);
+
+  if (isLast) {
+    tourActive = false;
+    setTimeout(() => appendMsg("You've completed the full tour of The Collection! Feel free to revisit any space, or ask me about leasing, brands, or amenities.", 'bot'), 400);
+    return;
+  }
+
+  const durationMs = tourConfig.durationMinutes * 60 * 1000;
+  let remaining = Math.floor(durationMs / 1000);
+  _updateTourCountdown(activeTourCard, remaining, nextScene.name);
+  tourCountdownInterval = setInterval(() => {
+    remaining--;
+    if (remaining <= 0) { clearInterval(tourCountdownInterval); return; }
+    if (activeTourCard) _updateTourCountdown(activeTourCard, remaining, nextScene.name);
+  }, 1000);
+
+  tourTimer = setTimeout(() => { if (tourActive) advanceTourTo(index + 1); }, durationMs);
+}
+
+function _appendTourCard(scene, stop, index, nextScene) {
+  const body = document.getElementById('chat-body');
+  const card = document.createElement('div');
+  card.className = 'tour-card';
+  const countdownHtml = nextScene
+    ? `<div class="tour-countdown">Moving to <strong>${nextScene.name}</strong> in <span class="tour-timer">—</span></div>`
+    : '';
+  const nextBtnHtml = nextScene
+    ? `<button class="tour-btn tour-next" onclick="tourNextRoom()">Next: ${nextScene.name} →</button>`
+    : '';
+  card.innerHTML = `
+    <div class="tour-card-header">
+      <span class="tour-step">${index + 1} / ${tourConfig.stops.length}</span>
+      <span class="tour-room-name">${scene.name}</span>
+    </div>
+    <p class="tour-desc">${stop.description || ''}</p>
+    ${countdownHtml}
+    <div class="tour-actions">
+      ${nextBtnHtml}
+      <button class="tour-btn tour-stop" onclick="tourStopBtn()">Stop Tour</button>
+    </div>`;
+  body.appendChild(card);
+  body.scrollTop = body.scrollHeight;
+  return card;
+}
+
+function _updateTourCountdown(card, remaining, nextName) {
+  const el = card.querySelector('.tour-timer');
+  if (!el) return;
+  const m = Math.floor(remaining / 60);
+  const s = String(remaining % 60).padStart(2, '0');
+  el.textContent = `${m}:${s}`;
+}
+
+function _disableTourCard(card) {
+  card.classList.add('done');
+  card.querySelectorAll('.tour-btn').forEach(b => { b.disabled = true; });
+  const countdown = card.querySelector('.tour-countdown');
+  if (countdown) countdown.style.display = 'none';
+}
+
+// Called by tour-card buttons (global scope needed for inline onclick)
+function tourNextRoom() { if (tourActive) { clearTimeout(tourTimer); clearInterval(tourCountdownInterval); advanceTourTo(tourIndex + 1); } }
+function tourStopBtn()  { stopTour('user'); }
+
+// ═══════════════════════════════════════════
 // PANNELLUM VIEWER
 // ═══════════════════════════════════════════
 let currentScene = null;
@@ -837,6 +1087,7 @@ async function loadScene(scene) {
 
   showScenePill(scene);
   document.querySelectorAll('.scene-pill-btn').forEach(b => b.classList.toggle('active', b.dataset.id === scene.id));
+  document.getElementById('chat-bar-text').textContent = scene.name;
 
   showOverlay(true);
   setQualityBadge('25%');
@@ -881,36 +1132,44 @@ function loadQuality(scene, url, label, onDone) {
 
 function goToScene(id) {
   const scene = SCENES.find(s => s.id === id);
-  if (scene) loadScene(scene);
+  if (!scene) return;
+  if (tourActive && !tourNavigating) stopTour('user');
+  loadScene(scene);
 }
 
 // ═══════════════════════════════════════════
 // SCENE NAV
 // ═══════════════════════════════════════════
 function buildNav() {
-  const nav = document.getElementById('scene-nav');
-  let lastGroup = null;
-  SCENES.forEach(scene => {
-    if (scene.group !== lastGroup) {
-      if (lastGroup !== null) {
-        const sep = document.createElement('div');
-        sep.style.cssText = 'flex-shrink:0;width:1px;background:rgba(255,255,255,0.1);align-self:stretch;margin:6px 2px;';
-        nav.appendChild(sep);
+  [
+    { el: document.getElementById('scene-nav'), compact: false },
+    { el: document.getElementById('chat-scene-nav'), compact: true },
+  ].forEach(({ el, compact }) => {
+    let lastGroup = null;
+    SCENES.forEach(scene => {
+      if (scene.group !== lastGroup) {
+        if (lastGroup !== null && !compact) {
+          const sep = document.createElement('div');
+          sep.style.cssText = 'flex-shrink:0;width:1px;background:rgba(255,255,255,0.1);align-self:stretch;margin:6px 2px;';
+          el.appendChild(sep);
+        }
+        if (!compact) {
+          const label = document.createElement('div');
+          label.className = 'nav-group-label';
+          label.textContent = scene.group;
+          el.appendChild(label);
+        }
+        lastGroup = scene.group;
       }
-      const label = document.createElement('div');
-      label.className = 'nav-group-label';
-      label.textContent = scene.group;
-      nav.appendChild(label);
-      lastGroup = scene.group;
-    }
-    const btn = document.createElement('button');
-    btn.className = 'scene-pill-btn';
-    btn.dataset.id = scene.id;
-    btn.setAttribute('role', 'listitem');
-    btn.setAttribute('aria-label', scene.name);
-    btn.textContent = scene.name;
-    btn.onclick = () => loadScene(scene);
-    nav.appendChild(btn);
+      const btn = document.createElement('button');
+      btn.className = 'scene-pill-btn';
+      btn.dataset.id = scene.id;
+      btn.setAttribute('role', 'listitem');
+      btn.setAttribute('aria-label', scene.name);
+      btn.textContent = scene.name;
+      btn.onclick = () => goToScene(scene.id);
+      el.appendChild(btn);
+    });
   });
 }
 
@@ -1043,7 +1302,7 @@ let chatOpen = false;
 function openChat() {
   chatOpen = true;
   document.getElementById('chat-drawer').classList.add('open');
-  document.getElementById('chat-backdrop').classList.add('visible');
+  document.body.classList.add('chat-is-open');
   setTimeout(() => document.getElementById('chat-input').focus(), 400);
 }
 
@@ -1055,7 +1314,7 @@ function openChatWithQ(q) {
 function closeChat() {
   chatOpen = false;
   document.getElementById('chat-drawer').classList.remove('open');
-  document.getElementById('chat-backdrop').classList.remove('visible');
+  document.body.classList.remove('chat-is-open');
   document.getElementById('chat-input').blur();
 }
 
@@ -1088,6 +1347,24 @@ function findAnswer(q) {
 }
 
 async function respond(query) {
+  // Intercept tour intent before hitting local Q&A or API
+  if (/\b(tour|guided tour|guide me|show me around|walk me through|walkthrough)\b/i.test(query)) {
+    const body = document.getElementById('chat-body');
+    appendMsg("I'd love to take you on a guided tour! I'll walk you through all 11 spaces — 3 exterior views and 8 interior rooms — spending about 2 minutes in each so you can take it all in.", 'bot');
+    const wrap = document.createElement('div');
+    wrap.className = 'quick-qs';
+    [['Yes, start the tour →', () => { wrap.remove(); startTour(); }],
+     ['Maybe later', () => wrap.remove()]]
+      .forEach(([label, fn]) => {
+        const btn = document.createElement('button');
+        btn.className = 'quick-q'; btn.textContent = label; btn.onclick = fn;
+        wrap.appendChild(btn);
+      });
+    body.appendChild(wrap);
+    body.scrollTop = body.scrollHeight;
+    return;
+  }
+
   const thinking = appendMsg('Searching…', 'thinking');
   await new Promise(r => setTimeout(r, 500 + Math.random() * 300));
   thinking.remove();
@@ -1144,6 +1421,15 @@ function initChat() {
   const body = document.getElementById('chat-body');
   const wrap = document.createElement('div');
   wrap.className = 'quick-qs';
+
+  // Tour button — styled distinctly as the primary action
+  const tourBtn = document.createElement('button');
+  tourBtn.className = 'quick-q';
+  tourBtn.style.cssText = 'background:rgba(200,169,110,0.12);border-color:rgba(200,169,110,0.45);color:var(--gold);font-weight:500;width:100%;text-align:center;';
+  tourBtn.textContent = '✦ Take a guided tour';
+  tourBtn.onclick = () => { wrap.remove(); askQ('Take me on a guided tour'); };
+  wrap.appendChild(tourBtn);
+
   ['What brands are here?', 'Where is it located?', 'Is parking available?', 'How do I book a space?', 'What are the opening hours?']
     .forEach(q => {
       const btn = document.createElement('button');
@@ -1195,9 +1481,25 @@ document.getElementById('viewer-wrap').addEventListener('click', e => {
 // ═══════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════
-buildNav();
-initChat();
-loadScene(SCENES[0]);
+async function loadTourConfig() {
+  try {
+    const res = await fetch('./tour.json');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    tourConfig = await res.json();
+  } catch (e) {
+    console.warn('[Tour] Could not load tour.json, using built-in defaults.', e.message);
+    tourConfig = TOUR_CONFIG_DEFAULT;
+  }
+}
+
+async function init() {
+  await loadTourConfig();
+  buildNav();
+  initChat();
+  loadScene(SCENES[0]);
+}
+
+init();
 </script>
 </body>
 </html>
